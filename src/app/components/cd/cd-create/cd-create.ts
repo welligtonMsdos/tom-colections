@@ -1,4 +1,5 @@
 import { Component, inject, output, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CdCreateDto, CdDto } from '../../../domain/cd.model';
 import { AlertService } from '../../../service/alert.service';
@@ -20,7 +21,7 @@ export class CdCreate {
   readonly isLoading = signal(false);
 
   readonly cdForm = this.fb.group({
-    artist: ['', [Validators.required, Validators.minLength(3)]],
+    artist: ['', [Validators.required, Validators.minLength(2)]],
     album: ['', [Validators.required, Validators.minLength(3)]],
     year: [new Date().getFullYear(), [Validators.required]],
     photo: ['', Validators.required],
@@ -44,9 +45,14 @@ export class CdCreate {
         this.saved.emit(createdCd);
         this.close.emit();
       },
-      error: (error: { error?: { message?: string } }) => {
+      error: (error: HttpErrorResponse) => {
+        const apiErrors = error.error?.errors as Record<string, string[]> | undefined;
+        const messages = apiErrors ? Object.values(apiErrors).flat() : [];
+
         this.errorMessage.set(
-          error.error?.message || 'Não foi possível cadastrar o CD.'
+          messages.length > 0
+            ? messages.join(' | ')
+            : error.error?.message || 'Não foi possível cadastrar o CD.'
         );
         this.isLoading.set(false);
       },

@@ -1,4 +1,5 @@
 import { Component, effect, inject, input, output, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CdDto, CdUpdateDto } from '../../../domain/cd.model';
 import { AlertService } from '../../../service/alert.service';
@@ -20,7 +21,7 @@ export class CdUpdate {
   readonly isLoading = signal(false);
 
   readonly cdForm = this.fb.group({
-    artist: ['', [Validators.required, Validators.minLength(3)]],
+    artist: ['', [Validators.required, Validators.minLength(2)]],
     album: ['', [Validators.required, Validators.minLength(3)]],
     year: [new Date().getFullYear(), [Validators.required]],
     photo: ['', Validators.required],
@@ -49,9 +50,14 @@ export class CdUpdate {
         this.alert.showSuccess('CD atualizado com sucesso!');
         this.close.emit();
       },
-      error: (error: { error?: { message?: string } }) => {
+      error: (error: HttpErrorResponse) => {
+        const apiErrors = error.error?.errors as Record<string, string[]> | undefined;
+        const messages = apiErrors ? Object.values(apiErrors).flat() : [];
+
         this.errorMessage.set(
-          error.error?.message || 'Não foi possível atualizar o CD.'
+          messages.length > 0
+            ? messages.join(' | ')
+            : error.error?.message || 'Não foi possível atualizar o CD.'
         );
         this.isLoading.set(false);
       },
