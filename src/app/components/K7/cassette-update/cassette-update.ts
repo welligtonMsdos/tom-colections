@@ -1,4 +1,5 @@
 import { Component, effect, inject, input, output, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CassetteDto, CassetteUpdateDto } from '../../../domain/cassette.model';
 import { AlertService } from '../../../service/alert.service';
@@ -50,9 +51,14 @@ export class CassetteUpdate {
         this.alert.showSuccess('Fita atualizada com sucesso!');
         this.close.emit();
       },
-      error: (error: { error?: { message?: string } }) => {
+      error: (error: HttpErrorResponse) => {
+        const apiErrors = error.error?.errors as Record<string, string[]> | undefined;
+        const messages = apiErrors ? Object.values(apiErrors).flat() : [];
+
         this.errorMessage.set(
-          error.error?.message || 'Não foi possível atualizar a fita.'
+          messages.length > 0
+            ? messages.join(' | ')
+            : error.error?.message || 'Não foi possível atualizar a fita.'
         );
         this.isLoading.set(false);
       },

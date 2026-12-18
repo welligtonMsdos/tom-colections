@@ -42,12 +42,12 @@ export class VinylUpdate {
 
   isLoading = signal(false);
 
-  vinylForm = this.fb.group({
-    artist: ['', [Validators.required]],
-    album: ['', [Validators.required]],
-    year: [new Date().getFullYear(), [Validators.required]],
-    photo: [''],
-    price: [0, [Validators.min(0)]],
+   vinylForm = this.fb.group({
+    artist: ['', [Validators.required, Validators.minLength(2)]],
+    album: ['', [Validators.required, Validators.minLength(3)]],
+    year: [0, [Validators.required]],
+    photo: ['', Validators.required],
+    price: [0, Validators.required]
   });
 
   save() {
