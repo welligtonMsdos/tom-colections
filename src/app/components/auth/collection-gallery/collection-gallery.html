@@ -54,29 +54,20 @@
         aria-label="Imagens de CDs, vinis e cassetes"
       >
         <div
-          class="gallery-track"
-          [style.--gallery-duration]="animationDuration()"
+          class="gallery-collage"
+          role="img"
+          aria-label="Composição de capas de CDs, vinis e cassetes da coleção"
         >
-          @for (copy of [0, 1]; track copy) {
-            <div
-              class="gallery-grid"
-              [attr.aria-hidden]="copy === 1 ? 'true' : null"
+          @for (item of paths(); track item.path) {
+            <figure
+              class="gallery-item m-0"
             >
-              @for (item of paths(); track item.path + $index) {
-                <figure
-                  class="gallery-item m-0"
-                  [class.gallery-item--cassette]="item.tag === 'cassette'"
-                  [class.gallery-item--vinyl]="item.tag === 'vinyl'"
-                  [class.gallery-item--cd]="item.tag === 'cd'"
-                >
-                  <img
-                    [src]="item.path"
-                    [alt]="copy === 1 ? '' : 'Capa de ' + (item.tag === 'vinyl' ? 'vinil' : item.tag === 'cd' ? 'CD' : 'cassete')"
-                    loading="lazy"
-                  />
-                </figure>
-              }
-            </div>
+              <img
+                [src]="item.path"
+                alt=""
+                [attr.loading]="$index === 0 ? 'eager' : 'lazy'"
+              />
+            </figure>
           }
         </div>
       </div>

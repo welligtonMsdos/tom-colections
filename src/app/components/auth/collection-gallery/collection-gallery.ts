@@ -2,7 +2,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  computed,
   inject,
   signal,
 } from '@angular/core';
@@ -17,12 +16,11 @@ import { CollectionPathService } from '../../../service/collection-path.service'
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CollectionGallery {
+  private readonly featuredPathKey = 'collection-gallery-featured-path';
+
   readonly paths = signal<CollectionPath[]>([]);
   readonly isLoading = signal(true);
   readonly hasError = signal(false);
-  readonly animationDuration = computed(
-    () => `${Math.max(24, Math.ceil(this.paths().length / 2) * 6)}s`,
-  );
 
   private readonly collectionPathService = inject(CollectionPathService);
   private readonly destroyRef = inject(DestroyRef);
@@ -40,13 +38,23 @@ export class CollectionGallery {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (paths) => {
+          const seenPaths = new Set<string>();
           const validPaths = paths.filter(
-            (item) =>
-              !!item.path &&
-              ['cd', 'vinyl', 'cassette'].includes(item.tag),
+            (item) => {
+              if (
+                !item.path ||
+                !['cd', 'vinyl', 'cassette'].includes(item.tag) ||
+                seenPaths.has(item.path)
+              ) {
+                return false;
+              }
+
+              seenPaths.add(item.path);
+              return true;
+            },
           );
 
-          this.paths.set(this.shuffle(validPaths));
+          this.paths.set(this.createCollage(validPaths));
           this.isLoading.set(false);
         },
         error: () => {
@@ -54,6 +62,36 @@ export class CollectionGallery {
           this.isLoading.set(false);
         },
       });
+  }
+
+  private createCollage(paths: CollectionPath[]): CollectionPath[] {
+    if (paths.length === 0) {
+      return [];
+    }
+
+    let previousPath: string | null = null;
+
+    try {
+      previousPath = sessionStorage.getItem(this.featuredPathKey);
+    } catch {
+      // The collage still works when browser storage is unavailable.
+    }
+
+    const previousIndex = paths.findIndex((item) => item.path === previousPath);
+    const featuredIndex = previousIndex >= 0
+      ? (previousIndex + 1) % paths.length
+      : Math.floor(Math.random() * paths.length);
+    const featured = paths[featuredIndex];
+
+    try {
+      sessionStorage.setItem(this.featuredPathKey, featured.path);
+    } catch {
+      // A new selection will be made on the next page load.
+    }
+
+    const remaining = paths.filter((item) => item.path !== featured.path);
+
+    return [featured, ...this.shuffle(remaining)].slice(0, 7);
   }
 
   private shuffle(paths: CollectionPath[]): CollectionPath[] {

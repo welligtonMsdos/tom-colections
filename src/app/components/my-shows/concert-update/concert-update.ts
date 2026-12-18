@@ -41,7 +41,7 @@ export class ConcertUpdate {
   isLoading = signal(false);
 
   concertForm = this.fb.group({
-    artist: ['', [Validators.required, Validators.minLength(3)]],
+    artist: ['', [Validators.required, Validators.minLength(2)]],
     venue: ['', [Validators.required, Validators.minLength(3)]],
     showDate: ['', [Validators.required]],
     photo: ['', Validators.required],

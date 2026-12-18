@@ -3,82 +3,84 @@
   height: 100%;
 }
 
-.gallery {
-  overflow: hidden;
-}
-
 .gallery-viewport {
-  height: min(32rem, 60dvh);
-  overflow: hidden;
-}
-
-.gallery-track {
-  display: flex;
-  flex-direction: column;
-  animation: gallery-scroll var(--gallery-duration) linear infinite;
-}
-
-.gallery-viewport:hover .gallery-track {
-  animation-play-state: paused;
-}
-
-.gallery-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
-  padding-bottom: 1rem;
-}
-
-.gallery-item {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 0;
+  height: min(32rem, 60dvh);
+}
+
+.gallery-collage {
+  position: relative;
+  width: min(100%, 32rem, 60dvh);
+  aspect-ratio: 1;
+}
+
+.gallery-item {
+  position: absolute;
+  width: 40%;
+  aspect-ratio: 1;
+  padding: 0.35rem;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background: var(--bs-body-bg);
+  box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.25);
 }
 
 .gallery-item img {
   display: block;
   width: 100%;
-  aspect-ratio: 1 / 1;
-  object-fit: contain;
-  border-radius: 0.5rem;
-  background: var(--bs-tertiary-bg);
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0.45rem;
 }
 
-.gallery-item--cassette img {
-  width: 45%;
-  max-width: 6rem;
-  height: auto;
-  aspect-ratio: 3 / 2;
-  object-fit: contain;
-  border-radius: 0;
-  background: transparent;
+.gallery-item:nth-child(1) {
+  top: 28%;
+  left: 28%;
+  z-index: 7;
+  width: 46%;
+  transform: rotate(-4deg);
 }
 
-.gallery-item--vinyl img {
-  width: 78%;
+.gallery-item:nth-child(2) {
+  top: 6%;
+  left: 4%;
+  z-index: 3;
+  transform: rotate(-12deg);
 }
 
-.gallery-item--cd img {
-  width: 58%;
+.gallery-item:nth-child(3) {
+  top: 5%;
+  left: 55%;
+  z-index: 2;
+  transform: rotate(10deg);
 }
 
-@keyframes gallery-scroll {
-  to {
-    transform: translateY(-50%);
-  }
+.gallery-item:nth-child(4) {
+  top: 53%;
+  left: 2%;
+  z-index: 4;
+  transform: rotate(9deg);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .gallery-viewport {
-    overflow-y: auto;
-  }
+.gallery-item:nth-child(5) {
+  top: 53%;
+  left: 58%;
+  z-index: 5;
+  transform: rotate(-10deg);
+}
 
-  .gallery-track {
-    animation: none;
-  }
+.gallery-item:nth-child(6) {
+  top: 0;
+  left: 28%;
+  z-index: 1;
+  transform: rotate(4deg);
+}
 
-  .gallery-grid[aria-hidden="true"] {
-    display: none;
-  }
+.gallery-item:nth-child(7) {
+  top: 58%;
+  left: 30%;
+  z-index: 6;
+  transform: rotate(5deg);
 }
