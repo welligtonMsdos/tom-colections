@@ -29,7 +29,7 @@ export class ConcertCreate {
   isLoading = signal(false);
 
   concertForm = this.fb.nonNullable.group({
-    artist: ['', [Validators.required, Validators.minLength(3)]],
+    artist: ['', [Validators.required, Validators.minLength(2)]],
     venue: ['', [Validators.required, Validators.minLength(3)]],
     showDate: ['', [Validators.required]],
     photo: ['', Validators.required],
