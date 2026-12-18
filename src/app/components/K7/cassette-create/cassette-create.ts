@@ -1,4 +1,5 @@
 import { Component, inject, output, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CassetteCreateDto, CassetteDto } from '../../../domain/cassette.model';
 import { AlertService } from '../../../service/alert.service';
@@ -45,9 +46,14 @@ export class CassetteCreate {
         this.saved.emit(createdCassette);
         this.close.emit();
       },
-      error: (error: { error?: { message?: string } }) => {
+      error: (error: HttpErrorResponse) => {
+        const apiErrors = error.error?.errors as Record<string, string[]> | undefined;
+        const messages = apiErrors ? Object.values(apiErrors).flat() : [];
+
         this.errorMessage.set(
-          error.error?.message || 'Não foi possível cadastrar a fita.'
+          messages.length > 0
+            ? messages.join(' | ')
+            : error.error?.message || 'Não foi possível cadastrar a fita.'
         );
         this.isLoading.set(false);
       },

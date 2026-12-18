@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
@@ -27,6 +27,30 @@ export class Tickets implements OnInit {
  showModalDelete = signal(false);
  isLoading = signal(true);
  idSelected = signal('');
+ selectedYear = signal<number | null>(null);
+
+ availableYears = computed(() => {
+    const years = this.concertService.ticketList()
+      .map((concert) => Number(concert.showDate.slice(0, 4)))
+      .filter((year) => Number.isInteger(year) && year >= 1000);
+
+    return [...new Set(years)].sort(
+      (first, second) => second - first
+    );
+  });
+
+ visibleTickets = computed(() => {
+    const tickets = this.concertService.ticketList();
+    const year = this.selectedYear();
+
+    if (this.concertService.currentFilter() !== 'past' || year === null) {
+      return tickets;
+    }
+
+    return tickets.filter(
+      (concert) => Number(concert.showDate.slice(0, 4)) === year
+    );
+  });
 
  ngOnInit(): void {
     this.concertService.get();
