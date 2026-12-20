@@ -62,6 +62,23 @@ export class VinylService {
     return this.http.get<VinylDto[]>(`${this.apiUrl}/three-cheapest`);
   }
 
+  getMostListened(): Observable<VinylDto[]> {
+    return this.http.get<VinylDto[]>(`${this.apiUrl}/most-listened`);
+  }
+
+  registerListen(guid: string): Observable<VinylDto> {
+    return this.http.post<VinylDto>(`${this.apiUrl}/${guid}/listen`, null).pipe(
+      tap(updated => {
+        this.vinylsSignal.update(vinyls =>
+          vinyls.map(vinyl => vinyl.guid === updated.guid
+            ? { ...vinyl, listenCount: updated.listenCount }
+            : vinyl
+          )
+        );
+      })
+    );
+  }
+
   getByGuid(guid: string): Observable<VinylDto> {
     return this.http.get<VinylDto>(this.apiUrl + `/${guid}`);
   }
@@ -148,6 +165,12 @@ export class VinylService {
       && album !== null
       && 'guid' in album
       && typeof album.guid === 'string'
+      && (
+        !('listenCount' in album)
+        || (typeof album.listenCount === 'number'
+          && Number.isSafeInteger(album.listenCount)
+          && album.listenCount >= 0)
+      )
       && (
         ('photo' in album && typeof album.photo === 'string')
         || ('foto' in album && typeof album.foto === 'string')

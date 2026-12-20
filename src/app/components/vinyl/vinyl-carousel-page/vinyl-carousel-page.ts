@@ -1,5 +1,6 @@
 import {
   Component,
+  computed,
   DestroyRef,
   inject,
   OnInit,
@@ -10,11 +11,13 @@ import { finalize, tap } from 'rxjs';
 import { VinylCarouselAlbum } from '../../../domain/vinyl-carousel.model';
 import { VinylService } from '../../../service/vinyl.service';
 import { VinylCarouselComponent } from '../vinyl-carousel/vinyl-carousel';
+import { VinylListenBadge } from '../vinyl-listen-badge/vinyl-listen-badge';
+import { VinylDto } from '../../../domain/vinyl.model';
 
 @Component({
   selector: 'app-vinyl-carousel-page',
   standalone: true,
-  imports: [VinylCarouselComponent],
+  imports: [VinylCarouselComponent, VinylListenBadge],
   templateUrl: './vinyl-carousel-page.html',
 })
 export class VinylCarouselPage implements OnInit {
@@ -31,6 +34,17 @@ export class VinylCarouselPage implements OnInit {
   readonly loadError = signal<boolean>(false);
   readonly selectedGuid = signal<string | undefined>(undefined);
   readonly openedGuid = signal<string | undefined>(undefined);
+
+  readonly selectedAlbum = computed(() =>
+    this.albums().find(album => album.guid === this.selectedGuid())
+  );
+
+  onListenRegistered(vinyl: VinylDto): void {
+    this.albums.update(albums => albums.map(album => album.guid === vinyl.guid
+      ? { ...album, listenCount: vinyl.listenCount }
+      : album
+    ));
+  }
 
   ngOnInit(): void {
     this.loadAlbums(1);
