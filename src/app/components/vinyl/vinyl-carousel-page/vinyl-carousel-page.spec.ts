@@ -18,12 +18,12 @@ describe('VinylCarouselPage', () => {
     hasNextPage,
   });
 
-  const setup = (getCarouselPage: jasmine.Spy) => {
+  const setup = (getCarouselPage: jasmine.Spy, registerListen = jasmine.createSpy('registerListen')) => {
     TestBed.configureTestingModule({
       imports: [VinylCarouselPage],
       providers: [{
         provide: VinylService,
-        useValue: { getCarouselPage },
+        useValue: { getCarouselPage, registerListen },
       }],
     });
     const fixture = TestBed.createComponent(VinylCarouselPage);
@@ -40,6 +40,22 @@ describe('VinylCarouselPage', () => {
     expect(fixture.componentInstance.selectedGuid()).toBe('album-1');
     expect((fixture.nativeElement as HTMLElement)
       .querySelector('footer button')!.textContent).toContain('Mais');
+  });
+
+  it('registers a listen for the selected album and displays the confirmed count', () => {
+    const get = jasmine.createSpy('getCarouselPage')
+      .and.returnValue(of(response(1, true)));
+    const register = jasmine.createSpy('registerListen').and.returnValue(of({
+      guid: 'album-1', artist: 'Artist', album: 'Album', year: 2020,
+      price: 100, photo: '', listenCount: 1,
+    }));
+    const fixture = setup(get, register);
+    const badge = (fixture.nativeElement as HTMLElement).querySelector('app-vinyl-listen-badge')!;
+    badge.querySelector('button')!.click();
+    fixture.detectChanges();
+    expect(register).toHaveBeenCalledOnceWith('album-1');
+    expect(fixture.componentInstance.albums()[0].listenCount).toBe(1);
+    expect(badge.querySelector('.badge')!.textContent).toContain('1');
   });
 
   it('appends the next page and preserves the selected album', () => {

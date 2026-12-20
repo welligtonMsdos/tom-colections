@@ -43,6 +43,18 @@
         (albumClick)="openedGuid.set($event)"
       >
       </app-vinyl-carousel>
+      @if (selectedAlbum(); as album) {
+        <div
+          class="d-flex justify-content-center px-3 pb-3"
+        >
+          <app-vinyl-listen-badge
+            [guid]="album.guid"
+            [listenCount]="album.listenCount ?? 0"
+            (listenRegistered)="onListenRegistered($event)"
+          >
+          </app-vinyl-listen-badge>
+        </div>
+      }
       @if (openedGuid(); as guid) {
         <p
           class="text-secondary small text-center px-3 pb-3 mb-0 text-break"

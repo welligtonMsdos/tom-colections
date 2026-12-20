@@ -1,5 +1,6 @@
 export type VinylCarouselAlbum = {
   readonly guid: string;
+  readonly listenCount?: number;
 } & (
   | { readonly foto: string; readonly photo?: string }
   | { readonly photo: string; readonly foto?: string }
