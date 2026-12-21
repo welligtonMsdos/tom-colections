@@ -5,8 +5,9 @@ export interface Cassette {
   year: number;
   photo: string;
   price: number;
+  readonly listenCount: number;
 }
 
-export type CassetteCreateDto = Omit<Cassette, 'guid'>;
-export type CassetteUpdateDto = Omit<Cassette, 'guid'>;
+export type CassetteCreateDto = Omit<Cassette, 'guid' | 'listenCount'>;
+export type CassetteUpdateDto = Omit<Cassette, 'guid' | 'listenCount'>;
 export type CassetteDto = Cassette;

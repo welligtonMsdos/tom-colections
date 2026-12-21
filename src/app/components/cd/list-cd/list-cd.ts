@@ -5,10 +5,11 @@ import { CdService } from '../../../service/cd.service';
 import { AlertService } from '../../../service/alert.service';
 import { DeleteData } from '../../shared/delete-data/delete-data';
 import { CdUpdate } from '../cd-update/cd-update';
+import { ListenBadge } from '../../shared/listen-badge/listen-badge';
 
 @Component({
   selector: 'app-list-cd',
-  imports: [CurrencyPipe, DeleteData, CdUpdate],
+  imports: [CurrencyPipe, DeleteData, CdUpdate, ListenBadge],
   templateUrl: './list-cd.html',
   styleUrl: './list-cd.css',
 })

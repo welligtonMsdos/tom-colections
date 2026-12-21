@@ -19,6 +19,7 @@ const album: CdDto = {
   year: 2026,
   photo: 'https://example.com/cover.jpg',
   price: 50,
+  listenCount: 0,
 };
 
 describe('Coleção de CDs', () => {
@@ -65,7 +66,7 @@ describe('Coleção de CDs', () => {
   it('cadastra e edita um CD, atualizando o resumo sem recarregar a lista', () => {
     const create = TestBed.createComponent(CdCreate);
     const service = TestBed.inject(CdService);
-    const { guid, ...data } = album;
+    const { guid, listenCount, ...data } = album;
     create.componentInstance.cdForm.setValue(data);
     create.componentInstance.save();
     const post = http.expectOne(apiUrl);
@@ -85,6 +86,35 @@ describe('Coleção de CDs', () => {
     put.flush({ ...album, price: 75 });
     expect(service.totalQuantity()).toBe(1);
     expect(service.totalValue()).toBe(75);
+  });
+
+  it('incrementa somente o contador do CD selecionado após confirmação da API', () => {
+    const fixture = TestBed.createComponent(Cd);
+    fixture.detectChanges();
+    http.expectOne(apiUrl).flush([album, { ...album, guid: 'cd-2' }]);
+    fixture.detectChanges();
+    const badges = (fixture.nativeElement as HTMLElement).querySelectorAll('app-listen-badge');
+    expect(badges.length).toBe(2);
+    badges[0].querySelector('button')!.click();
+    fixture.detectChanges();
+    const request = http.expectOne(`${apiUrl}/${album.guid}/listen`);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toBeNull();
+    expect(badges[0].querySelector('.badge')!.textContent).toContain('0');
+    request.flush({ ...album, listenCount: 1 });
+    fixture.detectChanges();
+    expect(badges[0].querySelector('.badge')!.textContent).toContain('1');
+    expect(badges[1].querySelector('.badge')!.textContent).toContain('0');
+  });
+
+  it('consulta o ranking de CDs pela rota específica', () => {
+    const service = TestBed.inject(CdService);
+    const received = jasmine.createSpy('received');
+    service.getMostListened().subscribe(received);
+    const request = http.expectOne(`${apiUrl}/most-listened`);
+    expect(request.request.method).toBe('GET');
+    request.flush([{ ...album, listenCount: 8 }]);
+    expect(received).toHaveBeenCalledOnceWith([{ ...album, listenCount: 8 }]);
   });
 
   it('mantém os dados após falha de exclusão e atualiza os totais após sucesso', () => {

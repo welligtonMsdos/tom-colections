@@ -12,12 +12,12 @@
     <h1
       class="display-6 fw-bold mt-2 mb-2"
     >
-      Dashboard de LPs
+      Dashboard da coleção
     </h1>
     <p
       class="lead text-secondary mb-0"
     >
-      Conheça os discos mais ouvidos, mais caros e mais baratos do seu acervo.
+      Acompanhe os álbuns mais ouvidos e os valores do seu acervo.
     </p>
   </header>
 
@@ -122,98 +122,100 @@
     </div>
   </section>
 
-  <section
-    class="dashboard-panel card border-0 shadow-sm rounded-4 mb-4"
-    aria-labelledby="most-listened-title"
-  >
-    <div
-      class="card-header border-0 bg-transparent pt-4 px-4"
+  @for (ranking of rankings; track ranking.id) {
+    <section
+      class="dashboard-panel card border-0 shadow-sm rounded-4 mb-4"
+      [attr.aria-labelledby]="ranking.id"
     >
-      <h2
-        id="most-listened-title"
-        class="h4 fw-bold mb-0"
+      <div
+        class="card-header border-0 bg-transparent pt-4 px-4"
       >
-        Top 5 LPs mais ouvidos
-      </h2>
-    </div>
-    <div
-      class="card-body p-4 pt-3"
-    >
-      @if (isMostListenedLoading()) {
-        <div
-          class="text-center py-3"
-          role="status"
+        <h2
+          [id]="ranking.id"
+          class="h4 fw-bold mb-0"
         >
+          {{ ranking.title }}
+        </h2>
+      </div>
+      <div
+        class="card-body p-4 pt-3"
+      >
+        @if (ranking.isLoading()) {
           <div
-            class="spinner-border text-primary"
-            aria-hidden="true"
+            class="text-center py-3"
+            role="status"
           >
+            <div
+              class="spinner-border text-primary"
+              aria-hidden="true"
+            >
+            </div>
+            <p
+              class="text-secondary mt-3 mb-0"
+            >
+              Carregando ranking de {{ ranking.mediaLabel }}...
+            </p>
           </div>
-          <p
-            class="text-secondary mt-3 mb-0"
+        } @else if (ranking.loadError()) {
+          <div
+            class="alert alert-danger mb-0"
+            role="alert"
           >
-            Carregando discos mais ouvidos...
-          </p>
-        </div>
-      } @else if (mostListenedLoadError()) {
-        <div
-          class="alert alert-danger mb-0"
-          role="alert"
-        >
-          Não foi possível carregar os discos mais ouvidos.
-        </div>
-      } @else {
-        <ol
-          class="list-unstyled mb-0"
-        >
-          @for (vinyl of mostListened(); track vinyl.guid; let position = $index) {
-            <li
-              class="dashboard-vinyl d-flex align-items-center gap-3 py-3"
-            >
-              <span
-                class="fw-bold text-primary"
+            Não foi possível carregar o ranking de {{ ranking.mediaLabel }}.
+          </div>
+        } @else {
+          <ol
+            class="list-unstyled mb-0"
+          >
+            @for (album of ranking.albums(); track album.guid; let position = $index) {
+              <li
+                class="dashboard-vinyl d-flex align-items-center gap-3 py-3"
               >
-                {{ position + 1 }}º
-              </span>
-              <img
-                class="dashboard-vinyl__cover rounded-3 flex-shrink-0"
-                [src]="vinyl.photo"
-                [alt]="'Capa de ' + vinyl.album"
-                loading="lazy"
-              />
-              <div
-                class="min-w-0 flex-grow-1"
-              >
-                <h3
-                  class="h6 fw-bold text-truncate mb-1"
-                  [title]="vinyl.album"
-                >
-                  {{ vinyl.album }}
-                </h3>
-                <p
-                  class="text-secondary text-truncate mb-1"
-                  [title]="vinyl.artist"
-                >
-                  {{ vinyl.artist }} · {{ vinyl.year }}
-                </p>
                 <span
-                  class="badge rounded-pill text-bg-primary"
+                  class="fw-bold text-primary"
                 >
-                  {{ vinyl.listenCount }} {{ vinyl.listenCount === 1 ? 'audição' : 'audições' }}
+                  {{ position + 1 }}º
                 </span>
-              </div>
-            </li>
-          } @empty {
-            <li
-              class="text-secondary"
-            >
-              Nenhuma audição registrada. Use o contador de audições nos seus LPs para começar.
-            </li>
-          }
-        </ol>
-      }
-    </div>
-  </section>
+                <img
+                  class="dashboard-vinyl__cover rounded-3 flex-shrink-0"
+                  [src]="album.photo"
+                  [alt]="'Capa de ' + album.album"
+                  loading="lazy"
+                />
+                <div
+                  class="min-w-0 flex-grow-1"
+                >
+                  <h3
+                    class="h6 fw-bold text-truncate mb-1"
+                    [title]="album.album"
+                  >
+                    {{ album.album }}
+                  </h3>
+                  <p
+                    class="text-secondary text-truncate mb-1"
+                    [title]="album.artist"
+                  >
+                    {{ album.artist }} · {{ album.year }}
+                  </p>
+                  <span
+                    class="badge rounded-pill text-bg-primary"
+                  >
+                    {{ album.listenCount }} {{ album.listenCount === 1 ? 'audição' : 'audições' }}
+                  </span>
+                </div>
+              </li>
+            } @empty {
+              <li
+                class="text-secondary"
+              >
+                Nenhuma audição registrada. Use o contador de audições em sua coleção de {{ ranking.mediaLabel }} para começar.
+              </li>
+            }
+          </ol>
+        }
+      </div>
+    </section>
+  }
 
   @if (isLoading()) {
     <div

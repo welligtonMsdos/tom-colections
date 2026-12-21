@@ -60,12 +60,13 @@
             >
               {{ vinyl.price | currency:'BRL' }}
             </strong>
-            <app-vinyl-listen-badge
+            <app-listen-badge
+              [service]="vinylService"
               [guid]="vinyl.guid"
               [listenCount]="vinyl.listenCount"
               [albumLabel]="vinyl.album"
             >
-            </app-vinyl-listen-badge>
+            </app-listen-badge>
           </div>
         </div>
       </div>

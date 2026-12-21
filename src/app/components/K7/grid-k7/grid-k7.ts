@@ -6,16 +6,17 @@ import { CassetteDto } from '../../../domain/cassette.model';
 import { CassetteCreate } from '../cassette-create/cassette-create';
 import { CassetteUpdate } from '../cassette-update/cassette-update';
 import { DeleteData } from '../../shared/delete-data/delete-data';
+import { ListenBadge } from '../../shared/listen-badge/listen-badge';
 
 @Component({
   selector: 'app-grid-k7',
-  imports: [CurrencyPipe, CassetteCreate, CassetteUpdate, DeleteData],
+  imports: [CurrencyPipe, CassetteCreate, CassetteUpdate, DeleteData, ListenBadge],
   templateUrl: './grid-k7.html',
   styleUrl: './grid-k7.css',
 })
 export class GridK7 implements OnInit {
   protected readonly Math = Math;
-  private readonly cassetteService = inject(CassetteService);
+  protected readonly cassetteService = inject(CassetteService);
   private readonly alert = inject(AlertService);
 
   protected readonly currentPage = signal(1);

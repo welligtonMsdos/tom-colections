@@ -53,7 +53,20 @@
     <div class="k7-card__content">
       <h3 [title]="k7.album">{{ k7.album }}</h3>
       <p [title]="k7.artist">{{ k7.artist }}</p>
-      <strong>{{ k7.price | currency:'BRL' }}</strong>
+      <div
+        class="d-flex flex-wrap align-items-center justify-content-between gap-2"
+      >
+        <strong>
+          {{ k7.price | currency:'BRL' }}
+        </strong>
+        <app-listen-badge
+          [service]="cassetteService"
+          [guid]="k7.guid"
+          [listenCount]="k7.listenCount"
+          [albumLabel]="k7.album"
+        >
+        </app-listen-badge>
+      </div>
     </div>
   </article>
   } @empty {
