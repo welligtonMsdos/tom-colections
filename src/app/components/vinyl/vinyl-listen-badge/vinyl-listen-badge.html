@@ -1,0 +1,47 @@
+<div
+  class="d-flex flex-column align-items-start gap-1"
+>
+  <button
+    type="button"
+    class="btn btn-sm btn-outline-primary rounded-pill d-inline-flex align-items-center gap-2"
+    [disabled]="isSaving()"
+    [attr.aria-label]="'Registrar audição' + (albumLabel() ? ' de ' + albumLabel() : '')"
+    [attr.aria-busy]="isSaving()"
+    (click)="registerListen()"
+  >
+    @if (isSaving()) {
+      <span
+        class="spinner-border spinner-border-sm"
+        aria-hidden="true"
+      >
+      </span>
+    } @else {
+      <i
+        class="pi pi-headphones"
+        aria-hidden="true"
+      >
+      </i>
+    }
+    Ouvi
+    <span
+      class="badge text-bg-primary rounded-pill"
+      aria-live="polite"
+      aria-atomic="true"
+    >
+      {{ listenCount() }}
+      <span
+        class="visually-hidden"
+      >
+        audições
+      </span>
+    </span>
+  </button>
+  @if (saveError()) {
+    <small
+      class="text-danger"
+      role="alert"
+    >
+      Falha ao registrar audição. Tente novamente.
+    </small>
+  }
+</div>

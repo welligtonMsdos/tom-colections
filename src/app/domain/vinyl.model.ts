@@ -5,10 +5,11 @@ export interface Vinyl {
   year: number;
   photo: string;
   price: number;
+  readonly listenCount: number;
 }
 
-export type VinylCreateDto = Omit<Vinyl, 'guid'>;
-export type VinylUpdateDto = Omit<Vinyl, 'guid'>;
+export type VinylCreateDto = Omit<Vinyl, 'guid' | 'listenCount'>;
+export type VinylUpdateDto = Omit<Vinyl, 'guid' | 'listenCount'>;
 export type VinylDto = Vinyl;
 
 
