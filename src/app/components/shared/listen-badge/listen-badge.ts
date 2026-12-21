@@ -8,22 +8,21 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
-import { VinylDto } from '../../../domain/vinyl.model';
-import { VinylService } from '../../../service/vinyl.service';
+import { ListeningAlbum, ListeningService } from '../../../domain/listening.model';
 
 @Component({
-  selector: 'app-vinyl-listen-badge',
+  selector: 'app-listen-badge',
   standalone: true,
-  templateUrl: './vinyl-listen-badge.html',
+  templateUrl: './listen-badge.html',
 })
-export class VinylListenBadge {
-  private readonly vinylService = inject(VinylService);
+export class ListenBadge {
   private readonly destroyRef = inject(DestroyRef);
 
+  readonly service = input.required<ListeningService>();
   readonly guid = input.required<string>();
   readonly listenCount = input.required<number>();
   readonly albumLabel = input('');
-  readonly listenRegistered = output<VinylDto>();
+  readonly listenRegistered = output<ListeningAlbum>();
   readonly isSaving = signal(false);
   readonly saveError = signal(false);
 
@@ -35,14 +34,14 @@ export class VinylListenBadge {
     this.isSaving.set(true);
     this.saveError.set(false);
 
-    this.vinylService
+    this.service()
       .registerListen(this.guid())
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => this.isSaving.set(false))
       )
       .subscribe({
-        next: vinyl => this.listenRegistered.emit(vinyl),
+        next: album => this.listenRegistered.emit(album),
         error: () => this.saveError.set(true),
       });
   }

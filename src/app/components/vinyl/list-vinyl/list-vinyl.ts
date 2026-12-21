@@ -5,10 +5,10 @@ import { CurrencyPipe } from '@angular/common';
 import { DeleteData } from '../../shared/delete-data/delete-data';
 import { AlertService } from '../../../service/alert.service';
 import { VinylUpdate } from '../vinyl-update/vinyl-update';
-import { VinylListenBadge } from '../vinyl-listen-badge/vinyl-listen-badge';
+import { ListenBadge } from '../../shared/listen-badge/listen-badge';
 @Component({
   selector: 'app-list-vinyl',
-  imports: [CurrencyPipe, DeleteData, VinylUpdate, VinylListenBadge],
+  imports: [CurrencyPipe, DeleteData, VinylUpdate, ListenBadge],
   templateUrl: './list-vinyl.html',
    styleUrl: './list-vinyl.css',
 })

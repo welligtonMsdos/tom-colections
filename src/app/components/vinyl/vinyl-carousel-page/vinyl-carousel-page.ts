@@ -11,17 +11,17 @@ import { finalize, tap } from 'rxjs';
 import { VinylCarouselAlbum } from '../../../domain/vinyl-carousel.model';
 import { VinylService } from '../../../service/vinyl.service';
 import { VinylCarouselComponent } from '../vinyl-carousel/vinyl-carousel';
-import { VinylListenBadge } from '../vinyl-listen-badge/vinyl-listen-badge';
-import { VinylDto } from '../../../domain/vinyl.model';
+import { ListenBadge } from '../../shared/listen-badge/listen-badge';
+import { ListeningAlbum } from '../../../domain/listening.model';
 
 @Component({
   selector: 'app-vinyl-carousel-page',
   standalone: true,
-  imports: [VinylCarouselComponent, VinylListenBadge],
+  imports: [VinylCarouselComponent, ListenBadge],
   templateUrl: './vinyl-carousel-page.html',
 })
 export class VinylCarouselPage implements OnInit {
-  private readonly vinylService = inject(VinylService);
+  protected readonly vinylService = inject(VinylService);
   private readonly destroyRef = inject(DestroyRef);
   private requestedPage: number = 1;
 
@@ -39,7 +39,7 @@ export class VinylCarouselPage implements OnInit {
     this.albums().find(album => album.guid === this.selectedGuid())
   );
 
-  onListenRegistered(vinyl: VinylDto): void {
+  onListenRegistered(vinyl: ListeningAlbum): void {
     this.albums.update(albums => albums.map(album => album.guid === vinyl.guid
       ? { ...album, listenCount: vinyl.listenCount }
       : album

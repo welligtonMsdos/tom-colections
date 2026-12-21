@@ -43,6 +43,23 @@ private readonly apiUrl = 'https://theband-qv3s.onrender.com/api/cassettes';
       );
   }
 
+  getMostListened(): Observable<CassetteDto[]> {
+    return this.http.get<CassetteDto[]>(`${this.apiUrl}/most-listened`);
+  }
+
+  registerListen(guid: string): Observable<CassetteDto> {
+    return this.http.post<CassetteDto>(`${this.apiUrl}/${guid}/listen`, null).pipe(
+      tap(updated => {
+        this.cassettesSignal.update(items =>
+          items.map(item => item.guid === updated.guid
+            ? { ...item, listenCount: updated.listenCount }
+            : item
+          )
+        );
+      })
+    );
+  }
+
   getByGuid(
     guid: string,
   ): Observable<CassetteDto> {

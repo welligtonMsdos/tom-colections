@@ -5,8 +5,9 @@ export interface Cd {
   year: number;
   photo: string;
   price: number;
+  readonly listenCount: number;
 }
 
-export type CdCreateDto = Omit<Cd, 'guid'>;
-export type CdUpdateDto = Omit<Cd, 'guid'>;
+export type CdCreateDto = Omit<Cd, 'guid' | 'listenCount'>;
+export type CdUpdateDto = Omit<Cd, 'guid' | 'listenCount'>;
 export type CdDto = Cd;

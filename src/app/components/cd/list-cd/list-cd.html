@@ -110,11 +110,22 @@
               >
                 {{ cd.artist }}
               </p>
-              <strong
-                class="text-cor-value mt-auto"
+              <div
+                class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-auto"
               >
-                {{ cd.price | currency:'BRL' }}
-              </strong>
+                <strong
+                  class="text-cor-value"
+                >
+                  {{ cd.price | currency:'BRL' }}
+                </strong>
+                <app-listen-badge
+                  [service]="cdService"
+                  [guid]="cd.guid"
+                  [listenCount]="cd.listenCount"
+                  [albumLabel]="cd.album"
+                >
+                </app-listen-badge>
+              </div>
             </div>
           </div>
         </article>
