@@ -60,6 +60,24 @@ describe('Dashboard listening rankings', () => {
     expect(k7Rows[1].textContent).toContain('2 audições');
   });
 
+  it('uses the theme-aware badge styling for every listening ranking', () => {
+    const fixture = setup(
+      of([album(9, 'LP')]),
+      of([album(8, 'CD')]),
+      of([album(7, 'K7')]),
+    );
+    const element = fixture.nativeElement as HTMLElement;
+    const badges = element.querySelectorAll('.dashboard-vinyl .badge');
+
+    expect(badges.length).toBe(3);
+    for (const badge of badges) {
+      expect(badge.classList.contains('bg-body-tertiary')).toBeTrue();
+      expect(badge.classList.contains('text-primary')).toBeTrue();
+      expect(badge.classList.contains('border')).toBeTrue();
+      expect(badge.classList.contains('text-bg-primary')).toBeFalse();
+    }
+  });
+
   it('displays the empty state for each medium without listens', () => {
     const fixture = setup(of([]));
     const element = fixture.nativeElement as HTMLElement;
