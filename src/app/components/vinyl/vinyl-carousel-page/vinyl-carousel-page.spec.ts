@@ -50,7 +50,7 @@ describe('VinylCarouselPage', () => {
       price: 100, photo: '', listenCount: 1,
     }));
     const fixture = setup(get, register);
-    const badge = (fixture.nativeElement as HTMLElement).querySelector('app-vinyl-listen-badge')!;
+    const badge = (fixture.nativeElement as HTMLElement).querySelector('app-listen-badge')!;
     badge.querySelector('button')!.click();
     fixture.detectChanges();
     expect(register).toHaveBeenCalledOnceWith('album-1');

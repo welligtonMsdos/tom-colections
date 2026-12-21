@@ -1,11 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Subject, throwError } from 'rxjs';
 import { VinylDto } from '../../../domain/vinyl.model';
-import { VinylService } from '../../../service/vinyl.service';
-import { VinylListenBadge } from './vinyl-listen-badge';
+import { ListenBadge } from './listen-badge';
 
-describe('VinylListenBadge', () => {
-  let fixture: ComponentFixture<VinylListenBadge>;
+describe('ListenBadge', () => {
+  let fixture: ComponentFixture<ListenBadge>;
   let registerListen: jasmine.Spy;
   const vinyl: VinylDto = {
     guid: 'record', artist: 'Artist', album: 'Album',
@@ -15,10 +14,10 @@ describe('VinylListenBadge', () => {
   beforeEach(() => {
     registerListen = jasmine.createSpy('registerListen');
     TestBed.configureTestingModule({
-      imports: [VinylListenBadge],
-      providers: [{ provide: VinylService, useValue: { registerListen } }],
+      imports: [ListenBadge],
     });
-    fixture = TestBed.createComponent(VinylListenBadge);
+    fixture = TestBed.createComponent(ListenBadge);
+    fixture.componentRef.setInput('service', { registerListen });
     fixture.componentRef.setInput('guid', vinyl.guid);
     fixture.componentRef.setInput('listenCount', 0);
     fixture.detectChanges();

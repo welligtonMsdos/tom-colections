@@ -42,6 +42,23 @@ export class CdService {
       );
   }
 
+  getMostListened(): Observable<CdDto[]> {
+    return this.http.get<CdDto[]>(`${this.apiUrl}/most-listened`);
+  }
+
+  registerListen(guid: string): Observable<CdDto> {
+    return this.http.post<CdDto>(`${this.apiUrl}/${guid}/listen`, null).pipe(
+      tap(updated => {
+        this.cdsSignal.update(items =>
+          items.map(item => item.guid === updated.guid
+            ? { ...item, listenCount: updated.listenCount }
+            : item
+          )
+        );
+      })
+    );
+  }
+
   getByGuid(
     guid: string,
   ): Observable<CdDto> {

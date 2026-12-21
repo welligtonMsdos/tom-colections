@@ -35,11 +35,11 @@ describe('ListVinyl', () => {
 
   it('creates the list with one listening badge per album', () => {
     expect(fixture.componentInstance).toBeTruthy();
-    expect((fixture.nativeElement as HTMLElement).querySelectorAll('app-vinyl-listen-badge').length).toBe(2);
+    expect((fixture.nativeElement as HTMLElement).querySelectorAll('app-listen-badge').length).toBe(2);
   });
 
   it('increments the clicked badge after the API confirms the new count', () => {
-    const badges = (fixture.nativeElement as HTMLElement).querySelectorAll('app-vinyl-listen-badge');
+    const badges = (fixture.nativeElement as HTMLElement).querySelectorAll('app-listen-badge');
     badges[0].querySelector('button')!.click();
     fixture.detectChanges();
     const request = http.expectOne(req => req.url.endsWith('/record/listen'));

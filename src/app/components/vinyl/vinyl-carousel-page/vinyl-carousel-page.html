@@ -47,12 +47,13 @@
         <div
           class="d-flex justify-content-center px-3 pb-3"
         >
-          <app-vinyl-listen-badge
+          <app-listen-badge
+            [service]="vinylService"
             [guid]="album.guid"
             [listenCount]="album.listenCount ?? 0"
             (listenRegistered)="onListenRegistered($event)"
           >
-          </app-vinyl-listen-badge>
+          </app-listen-badge>
         </div>
       }
       @if (openedGuid(); as guid) {
