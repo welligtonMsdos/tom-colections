@@ -1,6 +1,16 @@
 import { VinylDto } from './../../../domain/vinyl.model';
 import { VinylService } from '../../../service/vinyl.service';
-import { Component, computed, effect, inject, OnInit, signal } from '@angular/core';
+import {
+  afterRenderEffect,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  linkedSignal,
+  OnInit,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { DeleteData } from '../../shared/delete-data/delete-data';
 import { AlertService } from '../../../service/alert.service';
@@ -10,68 +20,94 @@ import { ListenBadge } from '../../shared/listen-badge/listen-badge';
   selector: 'app-list-vinyl',
   imports: [CurrencyPipe, DeleteData, VinylUpdate, ListenBadge],
   templateUrl: './list-vinyl.html',
-   styleUrl: './list-vinyl.css',
+  styleUrl: './list-vinyl.css',
 })
-export class ListVinyl implements OnInit{
+export class ListVinyl implements OnInit {
+  private readonly alert = inject(AlertService);
+  protected readonly vinylService = inject(VinylService);
+  private readonly batchSize = 10;
+  private readonly loadMoreButton = viewChild<ElementRef<HTMLButtonElement>>('loadMoreButton');
 
- protected readonly Math = Math;
- private alert = inject(AlertService);
- protected vinylService = inject(VinylService);
+  readonly isLoading = signal(true);
+  readonly showModalUpdate = signal(false);
+  readonly showModalDelete = signal(false);
+  readonly searchTerm = this.vinylService.searchTerm;
+  readonly idSelected = signal('');
+  readonly vinylSelected = signal<VinylDto | null>(null);
 
- isLoading = signal(true); 
- showModalUpdate = signal(false);
- showModalDelete = signal(false);
- currentPage = signal(1);
- itemsPerPage = signal(8);
- searchTerm = this.vinylService.searchTerm;
- idSelected = signal('');
- vinylSelected = signal<VinylDto | null>(null);
+  private readonly visibleLimit = linkedSignal(() => {
+    this.searchTerm();
+    return this.batchSize;
+  });
 
-  filteredVinyls = computed(() => {
+  readonly filteredVinyls = computed(() => {
     const term = this.searchTerm().toLowerCase().trim();
     const allVinyls = this.vinylService.vinyls() || [];
 
-    if (!term) return allVinyls;
+    if (!term) {
+      return allVinyls;
+    }
 
     return allVinyls.filter(vinyl =>
-       vinyl.album.toLowerCase().includes(term) ||
-       vinyl.artist.toLowerCase().includes(term)
-     );
+      vinyl.album.toLowerCase().includes(term) ||
+      vinyl.artist.toLowerCase().includes(term)
+    );
   });
 
-  paginatedVinyls = computed(() => {
-    const startIndex = (this.currentPage() - 1) * this.itemsPerPage();
-    return this.filteredVinyls().slice(startIndex, startIndex + this.itemsPerPage());
-  });
+  readonly visibleVinyls = computed(() =>
+    this.filteredVinyls().slice(0, this.visibleLimit())
+  );
 
-  totalPages = computed(() => {
-    const total = Math.ceil(this.filteredVinyls().length / this.itemsPerPage());
-    return total > 0 ? total : 1;
-  });
-
-  pageNumbers = computed(() => {
-    const pages = this.totalPages();
-    return Array.from({ length: pages }, (_, i) => i + 1);
-  });
+  readonly hasMoreVinyls = computed(() =>
+    this.visibleVinyls().length < this.filteredVinyls().length
+  );
 
   constructor() {
-    effect(() => {
-      this.searchTerm();
-      this.currentPage.set(1);
+    afterRenderEffect({
+      read: (onCleanup) => {
+        const button = this.loadMoreButton()?.nativeElement;
+        const limit = this.visibleLimit();
+
+        if (!button || typeof IntersectionObserver === 'undefined') {
+          return;
+        }
+
+        let active = true;
+        const observer = new IntersectionObserver(entries => {
+          if (
+            active &&
+            this.visibleLimit() === limit &&
+            entries.some(entry => entry.isIntersecting)
+          ) {
+            this.loadMore();
+          }
+        });
+
+        observer.observe(button);
+
+        onCleanup(() => {
+          active = false;
+          observer.disconnect();
+        });
+      },
     });
   }
 
- ngOnInit(): void {
+  ngOnInit(): void {
     this.vinylService.get().subscribe({
       next: () => this.isLoading.set(false),
-      error: () => this.isLoading.set(false)
+      error: () => this.isLoading.set(false),
     });
   }
 
-  goToPage(page: number) {
-    if (page >= 1 && page <= this.totalPages()) {
-      this.currentPage.set(page);
+  loadMore(): void {
+    if (this.isLoading() || !this.hasMoreVinyls()) {
+      return;
     }
+
+    this.visibleLimit.update(limit =>
+      Math.min(limit + this.batchSize, this.filteredVinyls().length)
+    );
   }
 
   editVinyl(guid: string) {
