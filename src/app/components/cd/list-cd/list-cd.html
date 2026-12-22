@@ -1,5 +1,5 @@
 <section
-  class="p-3 p-md-4"
+  class="p-2 p-sm-3 p-md-4"
   aria-label="Coleção de CDs"
 >
   @if (isLoading()) {
@@ -33,11 +33,11 @@
         Tentar novamente
       </button>
     </div>
-  } @else if (paginatedCds().length > 0) {
+  } @else if (visibleCds().length > 0) {
     <div
-      class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-3"
+      class="row row-cols-2 row-cols-lg-3 row-cols-xl-4 g-2 g-sm-3"
     >
-      @for (cd of paginatedCds(); track cd.guid) {
+      @for (cd of visibleCds(); track cd.guid) {
         <article
           class="col"
         >
@@ -45,7 +45,7 @@
             class="card h-100 border shadow-sm rounded-4 overflow-hidden"
           >
             <div
-              class="card-header d-flex align-items-center justify-content-between bg-body border-0 pt-3 px-3"
+              class="card-header d-flex align-items-center justify-content-between bg-body border-0 p-2 pt-sm-3 px-sm-3"
             >
               <span
                 class="cd-card__year"
@@ -96,7 +96,7 @@
               </div>
             </div>
             <div
-              class="card-body d-flex flex-column"
+              class="card-body d-flex flex-column p-2 p-sm-3"
             >
               <h3
                 class="h6 fw-bold text-truncate"
@@ -105,13 +105,13 @@
                 {{ cd.album }}
               </h3>
               <p
-                class="text-secondary text-truncate mb-3"
+                class="text-secondary text-truncate mb-2 mb-sm-3"
                 [title]="cd.artist"
               >
                 {{ cd.artist }}
               </p>
               <div
-                class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-auto"
+                class="d-flex flex-wrap align-items-center justify-content-between gap-1 gap-sm-2 mt-auto"
               >
                 <strong
                   class="text-cor-value"
@@ -155,73 +155,26 @@
         Ajuste a busca ou adicione um disco à sua coleção.
       </p>
     </div>
-  } @if (filteredCds().length > 0 && totalPages() > 1) {
-    <footer
-      class="d-flex flex-column flex-md-row align-items-md-center justify-content-md-between gap-3 pt-4"
-    >
+  }
+
+  @if (!isLoading() && !loadError() && visibleCds().length > 0) {
+    <footer class="d-flex flex-column align-items-center gap-2 pt-4">
       <span
         class="text-secondary small"
+        aria-live="polite"
       >
-        Mostrando {{ (currentPage() - 1) * itemsPerPage() + 1 }}–{{
-        Math.min(currentPage() * itemsPerPage(), filteredCds().length) }} de {{
-        filteredCds().length }}
+        Mostrando {{ visibleCds().length }} de {{ filteredCds().length }} CDs
       </span>
-      <nav
-        aria-label="Paginação dos CDs"
-      >
-        <ul
-          class="pagination pagination-sm mb-0 flex-wrap"
+      @if (hasMoreCds()) {
+        <button
+          #loadMoreButton
+          type="button"
+          class="btn btn-outline-primary btn-sm"
+          (click)="loadMore()"
         >
-          <li
-            class="page-item"
-          >
-            <button
-              type="button"
-              class="page-link"
-              [disabled]="currentPage() === 1"
-              aria-label="Página anterior"
-              (click)="goToPage(currentPage() - 1)"
-            >
-              <i
-                class="pi pi-chevron-left"
-                aria-hidden="true"
-              >
-              </i>
-            </button>
-          </li>
-          @for (page of pageNumbers(); track page) {
-            <li
-              class="page-item"
-              [class.active]="currentPage() === page"
-            >
-              <button
-                type="button"
-                class="page-link"
-                (click)="goToPage(page)"
-              >
-                {{ page }}
-              </button>
-            </li>
-          }
-          <li
-            class="page-item"
-          >
-            <button
-              type="button"
-              class="page-link"
-              [disabled]="currentPage() === totalPages()"
-              aria-label="Próxima página"
-              (click)="goToPage(currentPage() + 1)"
-            >
-              <i
-                class="pi pi-chevron-right"
-                aria-hidden="true"
-              >
-              </i>
-            </button>
-          </li>
-        </ul>
-      </nav>
+          Mostrar mais CDs
+        </button>
+      }
     </footer>
   }
 </section>
