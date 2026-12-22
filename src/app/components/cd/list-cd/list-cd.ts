@@ -1,4 +1,12 @@
-﻿import { Component, computed, effect, inject, OnInit, signal } from '@angular/core';
+﻿import {
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  OnInit,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { CdDto } from '../../../domain/cd.model';
 import { CdService } from '../../../service/cd.service';
@@ -6,6 +14,7 @@ import { AlertService } from '../../../service/alert.service';
 import { DeleteData } from '../../shared/delete-data/delete-data';
 import { CdUpdate } from '../cd-update/cd-update';
 import { ListenBadge } from '../../shared/listen-badge/listen-badge';
+import { createInfiniteCollection } from '../../shared/infinite-collection';
 
 @Component({
   selector: 'app-list-cd',
@@ -14,7 +23,7 @@ import { ListenBadge } from '../../shared/listen-badge/listen-badge';
   styleUrl: './list-cd.css',
 })
 export class ListCd implements OnInit {
-  protected readonly Math = Math;
+  private readonly loadMoreButton = viewChild<ElementRef<HTMLButtonElement>>('loadMoreButton');
   private readonly alert = inject(AlertService);
   protected readonly cdService = inject(CdService);
 
@@ -22,8 +31,6 @@ export class ListCd implements OnInit {
   readonly loadError = signal(false);
   readonly showModalUpdate = signal(false);
   readonly showModalDelete = signal(false);
-  readonly currentPage = signal(1);
-  readonly itemsPerPage = signal(8);
   readonly searchTerm = this.cdService.searchTerm;
   readonly idSelected = signal('');
   readonly cdSelected = signal<CdDto | null>(null);
@@ -42,32 +49,15 @@ export class ListCd implements OnInit {
     );
   });
 
-  readonly paginatedCds = computed(() => {
-    const startIndex: number = (this.currentPage() - 1) * this.itemsPerPage();
-    return this.filteredCds().slice(startIndex, startIndex + this.itemsPerPage());
-  });
-
-  readonly totalPages = computed(() =>
-    Math.max(1, Math.ceil(this.filteredCds().length / this.itemsPerPage()))
+  private readonly infiniteCollection = createInfiniteCollection(
+    this.filteredCds,
+    this.searchTerm,
+    this.isLoading,
+    this.loadMoreButton
   );
 
-  readonly pageNumbers = computed(() =>
-    Array.from({ length: this.totalPages() }, (_, index) => index + 1)
-  );
-
-  constructor() {
-    effect(() => {
-      this.searchTerm();
-      this.currentPage.set(1);
-    });
-
-    effect(() => {
-      const lastPage: number = this.totalPages();
-      if (this.currentPage() > lastPage) {
-        this.currentPage.set(lastPage);
-      }
-    });
-  }
+  readonly visibleCds = this.infiniteCollection.visibleItems;
+  readonly hasMoreCds = this.infiniteCollection.hasMoreItems;
 
   ngOnInit(): void {
     this.loadCds();
@@ -85,10 +75,8 @@ export class ListCd implements OnInit {
     });
   }
 
-  goToPage(page: number): void {
-    if (page >= 1 && page <= this.totalPages()) {
-      this.currentPage.set(page);
-    }
+  loadMore(): void {
+    this.infiniteCollection.loadMore();
   }
 
   editCd(guid: string): void {

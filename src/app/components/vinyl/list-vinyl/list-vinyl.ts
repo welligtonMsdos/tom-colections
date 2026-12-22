@@ -1,12 +1,10 @@
 import { VinylDto } from './../../../domain/vinyl.model';
 import { VinylService } from '../../../service/vinyl.service';
 import {
-  afterRenderEffect,
   Component,
   computed,
   ElementRef,
   inject,
-  linkedSignal,
   OnInit,
   signal,
   viewChild,
@@ -16,6 +14,7 @@ import { DeleteData } from '../../shared/delete-data/delete-data';
 import { AlertService } from '../../../service/alert.service';
 import { VinylUpdate } from '../vinyl-update/vinyl-update';
 import { ListenBadge } from '../../shared/listen-badge/listen-badge';
+import { createInfiniteCollection } from '../../shared/infinite-collection';
 @Component({
   selector: 'app-list-vinyl',
   imports: [CurrencyPipe, DeleteData, VinylUpdate, ListenBadge],
@@ -25,7 +24,6 @@ import { ListenBadge } from '../../shared/listen-badge/listen-badge';
 export class ListVinyl implements OnInit {
   private readonly alert = inject(AlertService);
   protected readonly vinylService = inject(VinylService);
-  private readonly batchSize = 10;
   private readonly loadMoreButton = viewChild<ElementRef<HTMLButtonElement>>('loadMoreButton');
 
   readonly isLoading = signal(true);
@@ -34,11 +32,6 @@ export class ListVinyl implements OnInit {
   readonly searchTerm = this.vinylService.searchTerm;
   readonly idSelected = signal('');
   readonly vinylSelected = signal<VinylDto | null>(null);
-
-  private readonly visibleLimit = linkedSignal(() => {
-    this.searchTerm();
-    return this.batchSize;
-  });
 
   readonly filteredVinyls = computed(() => {
     const term = this.searchTerm().toLowerCase().trim();
@@ -54,44 +47,15 @@ export class ListVinyl implements OnInit {
     );
   });
 
-  readonly visibleVinyls = computed(() =>
-    this.filteredVinyls().slice(0, this.visibleLimit())
+  private readonly infiniteCollection = createInfiniteCollection(
+    this.filteredVinyls,
+    this.searchTerm,
+    this.isLoading,
+    this.loadMoreButton
   );
 
-  readonly hasMoreVinyls = computed(() =>
-    this.visibleVinyls().length < this.filteredVinyls().length
-  );
-
-  constructor() {
-    afterRenderEffect({
-      read: (onCleanup) => {
-        const button = this.loadMoreButton()?.nativeElement;
-        const limit = this.visibleLimit();
-
-        if (!button || typeof IntersectionObserver === 'undefined') {
-          return;
-        }
-
-        let active = true;
-        const observer = new IntersectionObserver(entries => {
-          if (
-            active &&
-            this.visibleLimit() === limit &&
-            entries.some(entry => entry.isIntersecting)
-          ) {
-            this.loadMore();
-          }
-        });
-
-        observer.observe(button);
-
-        onCleanup(() => {
-          active = false;
-          observer.disconnect();
-        });
-      },
-    });
-  }
+  readonly visibleVinyls = this.infiniteCollection.visibleItems;
+  readonly hasMoreVinyls = this.infiniteCollection.hasMoreItems;
 
   ngOnInit(): void {
     this.vinylService.get().subscribe({
@@ -101,13 +65,7 @@ export class ListVinyl implements OnInit {
   }
 
   loadMore(): void {
-    if (this.isLoading() || !this.hasMoreVinyls()) {
-      return;
-    }
-
-    this.visibleLimit.update(limit =>
-      Math.min(limit + this.batchSize, this.filteredVinyls().length)
-    );
+    this.infiniteCollection.loadMore();
   }
 
   editVinyl(guid: string) {

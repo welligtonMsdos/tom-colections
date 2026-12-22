@@ -1,29 +1,73 @@
-<section class="catalog-toolbar" aria-label="Ferramentas do catálogo de K7s">
-
+<section
+  class="d-flex flex-column flex-md-row align-items-md-center justify-content-md-between gap-3 p-3 p-md-4 border-bottom"
+  aria-label="Ferramentas do catálogo"
+>
   <div>
-
-    <span class="catalog-toolbar__kicker">Catálogo de demonstração</span>
-
-    <h2>Suas fitas</h2>
-
+    <span
+      class="text-primary fw-bold text-uppercase small"
+    >
+      Catálogo
+    </span>
+    <h2>
+      Suas fitas
+    </h2>
   </div>
-
-  <label class="search-field" for="k7-search">
-    
-    <i class="pi pi-search" aria-hidden="true"></i>
-    
-    <input
-      id="k7-search"
-      type="search"
-      placeholder="Buscar artista ou álbum"
-      [value]="searchTerm()"
-      (input)="updateSearch($any($event.target).value)"/>
-      
-      @if (searchTerm()) {
-        <button type="button" (click)="updateSearch('')" aria-label="Limpar busca">
-            <i class="pi pi-times"></i>
-        </button>
-      }
-  </label>
-  
+  <div
+    class="d-flex flex-column flex-sm-row gap-2"
+  >
+    <div
+      class="input-group"
+    >
+      <label
+        class="search-field"
+        for="k7-search"
+      >
+        <i
+          class="pi pi-search"
+          aria-hidden="true"
+        >
+        </i>
+        <input
+          #k7Search
+          id="k7-search"
+          class="form-control"
+          type="search"
+          aria-label="Buscar K7s por artista ou álbum"
+          placeholder="Buscar artista ou álbum"
+          [value]="searchTerm()"
+          (input)="updateSearch(k7Search.value)"
+        />
+        @if (searchTerm()) {
+          <button
+            type="button"
+            (click)="updateSearch('')"
+            aria-label="Limpar busca"
+          >
+            <i
+              class="pi pi-times"
+              aria-hidden="true"
+            >
+            </i>
+          </button>
+        }
+      </label>
+    </div>
+    <button
+      type="button"
+      class="btn btn-primary text-nowrap"
+      (click)="showModalCreate.set(true)"
+    >
+      <i
+        class="pi pi-plus me-2"
+        aria-hidden="true"
+      >
+      </i>
+      Nova fita
+    </button>
+  </div>
 </section>
+@if (showModalCreate()) {
+  <app-cassette-create
+    (close)="showModalCreate.set(false)"
+  />
+}
