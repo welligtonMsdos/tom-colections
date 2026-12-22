@@ -1,28 +1,35 @@
-import { Component, computed, effect, inject, OnInit, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  OnInit,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { CassetteService } from '../../../service/cassette.service';
 import { AlertService } from '../../../service/alert.service';
 import { CassetteDto } from '../../../domain/cassette.model';
-import { CassetteCreate } from '../cassette-create/cassette-create';
 import { CassetteUpdate } from '../cassette-update/cassette-update';
 import { DeleteData } from '../../shared/delete-data/delete-data';
 import { ListenBadge } from '../../shared/listen-badge/listen-badge';
+import { createInfiniteCollection } from '../../shared/infinite-collection';
 
 @Component({
   selector: 'app-grid-k7',
-  imports: [CurrencyPipe, CassetteCreate, CassetteUpdate, DeleteData, ListenBadge],
+  imports: [CurrencyPipe, CassetteUpdate, DeleteData, ListenBadge],
   templateUrl: './grid-k7.html',
   styleUrl: './grid-k7.css',
 })
 export class GridK7 implements OnInit {
-  protected readonly Math = Math;
+  private readonly loadMoreButton = viewChild<ElementRef<HTMLButtonElement>>('loadMoreButton');
   protected readonly cassetteService = inject(CassetteService);
   private readonly alert = inject(AlertService);
 
-  protected readonly currentPage = signal(1);
-  protected readonly itemsPerPage = signal(10);
+  protected readonly isLoading = signal(true);
+  protected readonly loadError = signal(false);
   protected readonly searchTerm = this.cassetteService.searchTerm;
-  protected readonly showModalCreate = signal(false);
   protected readonly showModalUpdate = signal(false);
   protected readonly showModalDelete = signal(false);
   protected readonly selectedCassette = signal<CassetteDto | null>(null);
@@ -31,32 +38,45 @@ export class GridK7 implements OnInit {
   protected readonly filteredK7s = computed(() => {
     const term = this.searchTerm().trim().toLowerCase();
     const items = this.cassetteService.cassettes();
-    return term ? items.filter(item => item.album.toLowerCase().includes(term) || item.artist.toLowerCase().includes(term)) : items;
+
+    if (!term) {
+      return items;
+    }
+
+    return items.filter(item =>
+      item.album.toLowerCase().includes(term) ||
+      item.artist.toLowerCase().includes(term)
+    );
   });
 
-  protected readonly paginatedK7s = computed(() => {
-    const first = (this.currentPage() - 1) * this.itemsPerPage();
-    return this.filteredK7s().slice(first, first + this.itemsPerPage());
-  });
+  private readonly infiniteCollection = createInfiniteCollection(
+    this.filteredK7s,
+    this.searchTerm,
+    this.isLoading,
+    this.loadMoreButton
+  );
 
-  protected readonly totalPages = computed(() => Math.max(1, Math.ceil(this.filteredK7s().length / this.itemsPerPage())));
-  protected readonly pageNumbers = computed(() => Array.from({ length: this.totalPages() }, (_, index) => index + 1));
+  protected readonly visibleK7s = this.infiniteCollection.visibleItems;
+  protected readonly hasMoreK7s = this.infiniteCollection.hasMoreItems;
 
-  constructor() {
-    effect(() => {
-      this.searchTerm();
-      this.currentPage.set(1);
+  ngOnInit(): void {
+    this.loadCassettes();
+  }
+
+  protected loadCassettes(): void {
+    this.isLoading.set(true);
+    this.loadError.set(false);
+    this.cassetteService.get().subscribe({
+      next: () => this.isLoading.set(false),
+      error: () => {
+        this.loadError.set(true);
+        this.isLoading.set(false);
+      },
     });
   }
 
-  ngOnInit(): void {
-    this.cassetteService
-      .get()
-      .subscribe();
-  }
-
-  protected goToPage(page: number): void {
-    if (page >= 1 && page <= this.totalPages()) this.currentPage.set(page);
+  protected loadMore(): void {
+    this.infiniteCollection.loadMore();
   }
 
   protected editCassette(guid: string): void {

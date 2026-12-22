@@ -6,7 +6,7 @@ import { CdCreate } from '../cd-create/cd-create';
   selector: 'app-header-cd',
   imports: [CdCreate],
   templateUrl: './header-cd.html',
-  styleUrl: './header-cd.css',
+  styleUrl: '../../shared/catalog-search.css',
 })
 export class HeaderCd {
 

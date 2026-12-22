@@ -1,125 +1,192 @@
-<div class="d-flex justify-content-end mb-3">
-  <button
-    type="button"
-    class="btn btn-primary"
-    (click)="showModalCreate.set(true)"
-  >
-    <i class="pi pi-plus me-2"></i>
-    Nova fita
-  </button>
-</div>
-
-<section class="k7-grid" aria-label="Lista de K7s">
-  @for (k7 of paginatedK7s(); track k7.guid) {
-  <article class="k7-card">
-    <div class="k7-card__topbar">
-      <span class="k7-card__year">{{ k7.year }}</span>
-      <div class="k7-card__actions">
-        <button
-          type="button"
-          class="btn btn-sm btn-link text-body-secondary p-1 border-0"
-          title="Editar"
-          [attr.aria-label]="'Editar ' + k7.album"
-          (click)="editCassette(k7.guid)"
-        >
-          <i class="pi pi-pen-to-square fs-6"></i>
-        </button>
-        <button
-          type="button"
-          class="btn btn-sm btn-link text-danger p-1 border-0"
-          title="Excluir"
-          [attr.aria-label]="'Excluir ' + k7.album"
-          (click)="confirmDelete(k7.guid)"
-        >
-          <i class="pi pi-trash fs-6"></i>
-        </button>
-      </div>
-    </div>
-
+<section
+  class="p-2 p-sm-3 p-md-4"
+  aria-label="Coleção de K7s"
+>
+  @if (isLoading()) {
     <div
-      class="k7-card__cover"
+      class="py-5 text-center"
     >
       <div
-        class="k7-card__case"
+        class="spinner-border text-primary"
+        role="status"
       >
-        <img
-          [src]="k7.photo"
-          [alt]="'Capa de ' + k7.album"
-          loading="lazy"
-        />
-      </div>
-    </div>
-
-    <div class="k7-card__content">
-      <h3 [title]="k7.album">{{ k7.album }}</h3>
-      <p [title]="k7.artist">{{ k7.artist }}</p>
-      <div
-        class="d-flex flex-wrap align-items-center justify-content-between gap-2"
-      >
-        <strong>
-          {{ k7.price | currency:'BRL' }}
-        </strong>
-        <app-listen-badge
-          [service]="cassetteService"
-          [guid]="k7.guid"
-          [listenCount]="k7.listenCount"
-          [albumLabel]="k7.album"
+        <span
+          class="visually-hidden"
         >
-        </app-listen-badge>
+          Carregando K7s...
+        </span>
       </div>
     </div>
-  </article>
-  } @empty {
-  <p class="text-center text-body-secondary w-100">Nenhuma fita encontrada.</p>
+  } @else if (loadError()) {
+    <div
+      class="alert alert-danger text-center"
+      role="alert"
+    >
+      <p>
+        Não foi possível carregar as fitas.
+      </p>
+      <button
+        type="button"
+        class="btn btn-outline-danger"
+        (click)="loadCassettes()"
+      >
+        Tentar novamente
+      </button>
+    </div>
+  } @else if (visibleK7s().length > 0) {
+    <div
+      class="row row-cols-2 row-cols-lg-3 row-cols-xl-4 g-2 g-sm-3"
+    >
+      @for (k7 of visibleK7s(); track k7.guid) {
+        <article
+          class="col"
+        >
+          <div
+            class="card h-100 border shadow-sm rounded-4 overflow-hidden"
+          >
+            <div
+              class="card-header d-flex align-items-center justify-content-between bg-body border-0 p-2 pt-sm-3 px-sm-3"
+            >
+              <span
+                class="k7-card__year"
+              >
+                {{ k7.year }}
+              </span>
+              <div
+                class="btn-group"
+              >
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-primary"
+                  [attr.aria-label]="'Editar ' + k7.album"
+                  (click)="editCassette(k7.guid)"
+                >
+                  <i
+                    class="pi pi-pen-to-square"
+                    aria-hidden="true"
+                  >
+                  </i>
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-danger"
+                  [attr.aria-label]="'Excluir ' + k7.album"
+                  (click)="confirmDelete(k7.guid)"
+                >
+                  <i
+                    class="pi pi-trash"
+                    aria-hidden="true"
+                  >
+                  </i>
+                </button>
+              </div>
+            </div>
+            <div
+              class="k7-card__cover mx-auto mt-2"
+            >
+              <div
+                class="k7-card__case"
+              >
+                <img
+                  [src]="k7.photo"
+                  [alt]="'Capa de ' + k7.album"
+                  class="k7-card__photo"
+                  loading="lazy"
+                />
+              </div>
+            </div>
+            <div
+              class="card-body d-flex flex-column p-2 p-sm-3"
+            >
+              <h3
+                class="h6 fw-bold text-truncate"
+                [title]="k7.album"
+              >
+                {{ k7.album }}
+              </h3>
+              <p
+                class="text-secondary text-truncate mb-2 mb-sm-3"
+                [title]="k7.artist"
+              >
+                {{ k7.artist }}
+              </p>
+              <div
+                class="d-flex flex-wrap align-items-center justify-content-between gap-1 gap-sm-2 mt-auto"
+              >
+                <strong
+                  class="text-cor-value"
+                >
+                  {{ k7.price | currency:'BRL' }}
+                </strong>
+                <app-listen-badge
+                  [service]="cassetteService"
+                  [guid]="k7.guid"
+                  [listenCount]="k7.listenCount"
+                  [albumLabel]="k7.album"
+                >
+                </app-listen-badge>
+              </div>
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+  } @else {
+    <div
+      class="py-5 text-center"
+    >
+      <span
+        class="d-inline-flex align-items-center justify-content-center bg-primary-subtle text-primary rounded-3 p-3 mb-3"
+      >
+        <i
+          class="pi pi-volume-up"
+          aria-hidden="true"
+        >
+        </i>
+      </span>
+      <h3
+        class="h5 fw-bold"
+      >
+        Nenhuma fita encontrada
+      </h3>
+      <p
+        class="text-secondary mb-0"
+      >
+        Ajuste a busca ou adicione uma fita à sua coleção.
+      </p>
+    </div>
+  }
+
+  @if (!isLoading() && !loadError() && visibleK7s().length > 0) {
+    <footer class="d-flex flex-column align-items-center gap-2 pt-4">
+      <span
+        class="text-secondary small"
+        aria-live="polite"
+      >
+        Mostrando {{ visibleK7s().length }} de {{ filteredK7s().length }} K7s
+      </span>
+      @if (hasMoreK7s()) {
+        <button
+          #loadMoreButton
+          type="button"
+          class="btn btn-outline-primary btn-sm"
+          (click)="loadMore()"
+        >
+          Mostrar mais K7s
+        </button>
+      }
+    </footer>
   }
 </section>
-
-@if (totalPages() > 1) {
-<footer class="list-pagination">
-  <span>
-    Mostrando {{ (currentPage() - 1) * itemsPerPage() + 1 }}–{{
-    Math.min(currentPage() * itemsPerPage(), filteredK7s().length) }} de {{
-    filteredK7s().length }}
-  </span>
-  <nav aria-label="Paginação dos K7s">
-    <button
-      type="button"
-      (click)="goToPage(currentPage() - 1)"
-      [disabled]="currentPage() === 1"
-      aria-label="Página anterior"
-    >
-      <i class="pi pi-chevron-left"></i>
-    </button>
-    @for (page of pageNumbers(); track page) {
-    <button
-      type="button"
-      (click)="goToPage(page)"
-      [class.is-active]="currentPage() === page"
-    >
-      {{ page }}
-    </button>
-    }
-    <button
-      type="button"
-      (click)="goToPage(currentPage() + 1)"
-      [disabled]="currentPage() === totalPages()"
-      aria-label="Próxima página"
-    >
-      <i class="pi pi-chevron-right"></i>
-    </button>
-  </nav>
-</footer>
-} @if (showModalCreate()) {
-<app-cassette-create (close)="showModalCreate.set(false)" />
+@if (showModalDelete()) {
+  <app-delete-data
+    [id]="selectedGuid()"
+    (onCancel)="showModalDelete.set(false)"
+    (onConfirm)="deleteCassette()"
+  />
 } @if (showModalUpdate() && selectedCassette()) {
-<app-cassette-update
-  [cassette]="selectedCassette()!"
-  (close)="showModalUpdate.set(false)"
-/>
-} @if (showModalDelete()) {
-<app-delete-data
-  [id]="selectedGuid()"
-  (onCancel)="showModalDelete.set(false)"
-  (onConfirm)="deleteCassette()"
-/>
+  <app-cassette-update
+    [cassette]="selectedCassette()!"
+    (close)="showModalUpdate.set(false)"
+  />
 }
