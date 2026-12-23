@@ -38,6 +38,13 @@ export const routes: Routes = [
     data: { role: ['Admin', 'User'] }
   },
   {
+    path: 'random-album',
+    loadComponent: () =>
+      import('./components/random-album/random-album').then(module => module.RandomAlbumPage),
+    canActivate: [RoleGuard],
+    data: { role: ['Admin', 'User'] }
+  },
+  {
     path: 'dashboard',
     loadComponent: () => import('./components/dashboard/dashboard').then(m => m.Dashboard),
     canActivate: [RoleGuard],
