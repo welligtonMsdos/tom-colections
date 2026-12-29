@@ -45,6 +45,13 @@ export const routes: Routes = [
     data: { role: ['Admin', 'User'] }
   },
   {
+    path: 'artist-albums',
+    loadComponent: () =>
+      import('./components/artist-albums/artist-albums').then(module => module.ArtistAlbumsPage),
+    canActivate: [RoleGuard],
+    data: { role: ['Admin', 'User'] }
+  },
+  {
     path: 'dashboard',
     loadComponent: () => import('./components/dashboard/dashboard').then(m => m.Dashboard),
     canActivate: [RoleGuard],
