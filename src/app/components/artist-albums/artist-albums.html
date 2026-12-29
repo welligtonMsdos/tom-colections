@@ -1,0 +1,217 @@
+<main
+  class="container py-4"
+>
+  <a
+    class="btn btn-outline-primary mb-3"
+    routerLink="/home"
+  >
+    <i
+      class="pi pi-arrow-left me-2"
+      aria-hidden="true"
+    ></i>
+    Voltar
+  </a>
+
+  <h1
+    class="h3 fw-bold mb-3"
+  >
+    Artistas
+  </h1>
+
+  <div
+    class="mb-4 col-12 col-md-8 col-lg-6"
+  >
+    <label
+      for="artist-search"
+      class="form-label fw-semibold"
+    >
+      Buscar artista
+    </label>
+    <div
+      class="input-group"
+    >
+      <span
+        class="input-group-text"
+        aria-hidden="true"
+      >
+        <i
+          class="pi pi-search"
+        ></i>
+      </span>
+      <input
+        id="artist-search"
+        #artistSearch
+        type="text"
+        inputmode="search"
+        class="form-control"
+        placeholder="Nome do artista ou banda"
+        [value]="searchTerm()"
+        (input)="searchTerm.set(artistSearch.value)"
+      />
+      @if (searchTerm()) {
+        <button
+          type="button"
+          class="btn btn-outline-primary"
+          (click)="searchTerm.set('')"
+          aria-label="Limpar busca"
+        >
+          <i
+            class="pi pi-times"
+            aria-hidden="true"
+          ></i>
+        </button>
+      }
+    </div>
+  </div>
+
+  <section
+    aria-label="Álbuns da coleção"
+    [attr.aria-busy]="isLoading()"
+  >
+    @if (isLoading()) {
+      <div
+        class="py-5 text-center"
+        role="status"
+      >
+        <span
+          class="spinner-border text-primary"
+          aria-hidden="true"
+        ></span>
+        <p
+          class="text-body-secondary mt-3 mb-0"
+        >
+          Carregando álbuns...
+        </p>
+      </div>
+    } @else if (loadError()) {
+      <div
+        class="alert alert-danger"
+        role="alert"
+      >
+        <p
+          class="mb-2 text-body"
+        >
+          Não foi possível carregar a coleção completa.
+        </p>
+        <button
+          type="button"
+          class="btn btn-outline-danger"
+          (click)="load()"
+        >
+          Tentar novamente
+        </button>
+      </div>
+    } @else if (albums().length === 0) {
+      <p
+        class="text-body-secondary text-center py-5"
+        role="status"
+      >
+        Sua coleção está vazia. Adicione um vinil, CD ou K7.
+      </p>
+    } @else if (filteredAlbums().length === 0) {
+      <p
+        class="text-body-secondary text-center py-5"
+        role="status"
+      >
+        Nenhum álbum encontrado para esse artista.
+      </p>
+    } @else {
+      <p
+        class="text-body-secondary small"
+        aria-live="polite"
+      >
+        {{ filteredAlbums().length }} {{ filteredAlbums().length === 1 ? 'álbum encontrado' : 'álbuns encontrados' }}
+      </p>
+      <div
+        class="row row-cols-2 row-cols-lg-3 row-cols-xl-4 g-2 g-sm-3"
+      >
+        @for (album of visibleAlbums(); track albumKey(album)) {
+          <article
+            class="col"
+          >
+            <div
+              class="card h-100 border shadow-sm rounded-4 overflow-hidden"
+            >
+              <div
+                class="ratio ratio-1x1 bg-body-tertiary"
+              >
+                @if (album.photo && !failedImages().has(albumKey(album))) {
+                  <img
+                    [src]="album.photo"
+                    [alt]="'Capa de ' + album.album + ' — ' + album.artist"
+                    class="w-100 h-100 object-fit-cover"
+                    loading="lazy"
+                    (error)="markImageFailed(album)"
+                  />
+                } @else {
+                  <div
+                    class="d-flex flex-column align-items-center justify-content-center gap-2 text-body-secondary text-center p-2"
+                  >
+                    <i
+                      class="pi pi-image fs-3"
+                      aria-hidden="true"
+                    ></i>
+                    <span
+                      class="small"
+                    >
+                      Capa indisponível
+                    </span>
+                  </div>
+                }
+              </div>
+
+              <div
+                class="card-body d-flex flex-column p-2 p-sm-3"
+              >
+                <h2
+                  class="h6 fw-bold text-body text-break mb-1"
+                >
+                  {{ album.album }}
+                </h2>
+                <p
+                  class="text-body-secondary small text-break mb-2"
+                >
+                  {{ album.artist }}
+                </p>
+                <div
+                  class="d-flex flex-wrap align-items-center justify-content-between gap-1 mt-auto"
+                >
+                  <span
+                    class="badge bg-body-tertiary text-body border"
+                  >
+                    {{ formatLabels[album.format] }}
+                  </span>
+                  <span
+                    class="small text-body-secondary"
+                  >
+                    {{ album.year }}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+
+      @if (hasMoreAlbums()) {
+        <footer
+          class="d-flex flex-column align-items-center gap-2 pt-4"
+        >
+          <span
+            class="text-body-secondary small"
+          >
+            Mostrando {{ visibleAlbums().length }} de {{ filteredAlbums().length }} álbuns
+          </span>
+          <button
+            #loadMoreButton
+            type="button"
+            class="btn btn-outline-primary btn-sm"
+            (click)="loadMore()"
+          >
+            Mostrar mais álbuns
+          </button>
+        </footer>
+      }
+    }
+  </section>
+</main>
